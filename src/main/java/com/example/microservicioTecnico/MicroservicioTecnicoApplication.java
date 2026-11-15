@@ -35,11 +35,21 @@ public class MicroservicioTecnicoApplication {
                 String hashClaveDemo = passwordEncoder.encode("Clave123");
                 usuarioRepo.saveAll(List.of(
                         new UsuarioModel(null, "Tomás Rivera", "tecnico@demo.cl", hashClaveDemo, "OPERARIO", "Técnico de mantenimiento"),
-                        new UsuarioModel(null, "Valentina Soto", "vendedor@demo.cl", hashClaveDemo, "OPERARIO", "Vendedora"),
+                        new UsuarioModel(null, "Valentina Soto", "vendedor@demo.cl", hashClaveDemo, "OPERARIO", "Vendedor"),
                         new UsuarioModel(null, "Diego Muñoz", "transportista@demo.cl", hashClaveDemo, "OPERARIO", "Transportista"),
-                        new UsuarioModel(null, "Carla Fuentes", "supervisor@demo.cl", hashClaveDemo, "SUPERVISOR", "Supervisora de operaciones")
+                        new UsuarioModel(null, "Carla Fuentes", "supervisor@demo.cl", hashClaveDemo, "SUPERVISOR", "Supervisor de operaciones")
                 ));
             }
+            // Normaliza los cargos de usuarios ya creados (bases que existían antes del cambio)
+            usuarioRepo.findAll().forEach(u -> {
+                if ("Vendedora".equals(u.getCargo())) {
+                    u.setCargo("Vendedor");
+                    usuarioRepo.save(u);
+                } else if ("Supervisora de operaciones".equals(u.getCargo())) {
+                    u.setCargo("Supervisor de operaciones");
+                    usuarioRepo.save(u);
+                }
+            });
             if (puntoRepo.count() == 0) {
                 List<PuntoVentaModel> puntos = puntoRepo.saveAll(List.of(
                         new PuntoVentaModel(null, "Minimarket El Alba", "Av. Ficticia 1234", "Cerrillos", -33.5160, -70.7170),
