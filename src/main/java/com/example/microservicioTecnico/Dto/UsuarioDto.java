@@ -13,7 +13,6 @@ public class UsuarioDto {
     private Long id;
     private String nombre;
     private String correo;
-    private String claveHash;
     private String rol;
     private String cargo;
 }

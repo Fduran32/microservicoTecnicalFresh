@@ -1,5 +1,7 @@
 package com.example.microservicioTecnico.Controller;
 
+import com.example.microservicioTecnico.Dto.LoginRequest;
+import com.example.microservicioTecnico.Dto.RegistroRequest;
 import com.example.microservicioTecnico.Dto.UsuarioDto;
 import com.example.microservicioTecnico.Service.UsuarioService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,17 +18,17 @@ public class UsuarioController {
     private UsuarioService usuarioService;
 
     @PostMapping("/registro")
-    public ResponseEntity<UsuarioDto> registrar(@RequestBody UsuarioDto dto) {
-        UsuarioDto creado = usuarioService.registrar(dto);
+    public ResponseEntity<UsuarioDto> registrar(@RequestBody RegistroRequest req) {
+        UsuarioDto creado = usuarioService.registrar(req);
         if (creado == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
-        return ResponseEntity.ok(creado);
+        return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<UsuarioDto> login(@RequestBody UsuarioDto dto) {
-        UsuarioDto autenticado = usuarioService.login(dto);
+    public ResponseEntity<UsuarioDto> login(@RequestBody LoginRequest req) {
+        UsuarioDto autenticado = usuarioService.login(req);
         if (autenticado == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }

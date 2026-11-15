@@ -10,6 +10,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -26,11 +27,12 @@ public class MicroservicioTecnicoApplication {
     public CommandLineRunner sembrarDatosIniciales(
             UsuarioRepository usuarioRepo,
             PuntoVentaRepository puntoRepo,
-            ActivoRepository activoRepo
+            ActivoRepository activoRepo,
+            PasswordEncoder passwordEncoder
     ) {
         return args -> {
             if (usuarioRepo.count() == 0) {
-                String hashClaveDemo = sha256("Clave123");
+                String hashClaveDemo = passwordEncoder.encode("Clave123");
                 usuarioRepo.saveAll(List.of(
                         new UsuarioModel(null, "Tomás Rivera", "tecnico@demo.cl", hashClaveDemo, "OPERARIO", "Técnico de mantenimiento"),
                         new UsuarioModel(null, "Valentina Soto", "vendedor@demo.cl", hashClaveDemo, "OPERARIO", "Vendedora"),
@@ -59,12 +61,5 @@ public class MicroservicioTecnicoApplication {
         };
     }
 
-    private static String sha256(String texto) throws Exception {
-        byte[] digest = MessageDigest.getInstance("SHA-256").digest(texto.getBytes(StandardCharsets.UTF_8));
-        StringBuilder sb = new StringBuilder();
-        for (byte b : digest) {
-            sb.append(String.format("%02x", b));
-        }
-        return sb.toString();
-    }
+
 }
