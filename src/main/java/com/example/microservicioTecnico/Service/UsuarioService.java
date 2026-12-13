@@ -1,5 +1,7 @@
 package com.example.microservicioTecnico.Service;
 
+import com.example.microservicioTecnico.Dto.ActualizarPerfilRequest;
+import com.example.microservicioTecnico.Dto.CambiarClaveRequest;
 import com.example.microservicioTecnico.Dto.LoginRequest;
 import com.example.microservicioTecnico.Dto.RegistroRequest;
 import com.example.microservicioTecnico.Dto.UsuarioDto;
@@ -66,6 +68,43 @@ public class UsuarioService {
                 ? usuarioRepository.findByRolOrderByNombreAsc(rol)
                 : usuarioRepository.findAll();
         return lista.stream().map(this::toDto).toList();
+    }
+
+    // Actualiza datos del perfil (nombre, rol y cargo) desde la vista de Supervisión
+    public UsuarioDto actualizarPerfil(Long id, ActualizarPerfilRequest req) {
+        Optional<UsuarioModel> encontrado = usuarioRepository.findById(id);
+        if (encontrado.isEmpty()) return null;
+
+        UsuarioModel usuario = encontrado.get();
+        if (req.getNombre() != null && !req.getNombre().isBlank()) {
+            usuario.setNombre(req.getNombre().trim());
+        }
+        if (req.getRol() != null && !req.getRol().isBlank()) {
+            usuario.setRol(req.getRol().trim());
+        }
+        if (req.getCargo() != null && !req.getCargo().isBlank()) {
+            usuario.setCargo(req.getCargo().trim());
+        }
+        return toDto(usuarioRepository.save(usuario));
+    }
+
+    // Restablece la contraseña guardando el nuevo hash con BCrypt
+    public UsuarioDto cambiarClave(Long id, CambiarClaveRequest req) {
+        if (req.getNuevaClave() == null || req.getNuevaClave().length() < 6) {
+            throw new IllegalArgumentException("La contraseña debe tener al menos 6 caracteres");
+        }
+        Optional<UsuarioModel> encontrado = usuarioRepository.findById(id);
+        if (encontrado.isEmpty()) return null;
+
+        UsuarioModel usuario = encontrado.get();
+        usuario.setClaveHash(passwordEncoder.encode(req.getNuevaClave()));
+        return toDto(usuarioRepository.save(usuario));
+    }
+
+    // Verifica si el correo corresponde a una cuenta registrada para iniciar recuperación
+    public boolean existeCorreo(String correo) {
+        if (correo == null || correo.isBlank()) return false;
+        return usuarioRepository.findByCorreoIgnoreCase(correo.trim().toLowerCase()).isPresent();
     }
 
     // El DTO de respuesta NO incluye claveHash
